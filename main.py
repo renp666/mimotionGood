@@ -347,7 +347,9 @@ if __name__ == "__main__":
         email_smtp_user=config.get('EMAIL_SMTP_USER'),
         email_smtp_pass=config.get('EMAIL_SMTP_PASS'),
         email_from=config.get('EMAIL_FROM'),
-        email_to=config.get('EMAIL_TO')
+        email_to=config.get('EMAIL_TO'),
+        dingtalk_webhook=config.get('DINGTALK_WEBHOOK'),
+        dingtalk_secret=config.get('DINGTALK_SECRET')
     )
     sleep_seconds = config.get('SLEEP_GAP')
     if sleep_seconds is None or sleep_seconds == '':
