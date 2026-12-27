@@ -27,12 +27,35 @@ def get_int_value_default(_config: dict, _key, default):
     return int(_config.get(_key))
 
 
+# 根据 workflow 的 cron 计划时间计算当前应使用的北京时间，避免 Actions 延迟导致跨零点后步数被重置为接近 0
+def get_scheduled_beijing_time():
+    cron = os.environ.get("SCHEDULE_CRON", "").strip()
+    if not cron:
+        return time_bj.hour, time_bj.minute
+    parts = cron.split()
+    if len(parts) < 2:
+        return time_bj.hour, time_bj.minute
+    try:
+        cron_minute = int(parts[0])
+        cron_hours_utc = [int(h) for h in parts[1].split(",")]
+    except ValueError:
+        return time_bj.hour, time_bj.minute
+    slots = sorted(((h + 8) % 24) * 60 + cron_minute for h in cron_hours_utc)
+    now = time_bj.hour * 60 + time_bj.minute
+    passed = [s for s in slots if s <= now]
+    slot = passed[-1] if passed else slots[-1] - 24 * 60
+    slot %= 24 * 60
+    return slot // 60, slot % 60
+
+
 # 获取当前时间对应的最大和最小步数
 def get_min_max_by_time(hour=None, minute=None):
-    if hour is None:
-        hour = time_bj.hour
-    if minute is None:
-        minute = time_bj.minute
+    if hour is None or minute is None:
+        scheduled_hour, scheduled_minute = get_scheduled_beijing_time()
+        if hour is None:
+            hour = scheduled_hour
+        if minute is None:
+            minute = scheduled_minute
     time_rate = min((hour * 60 + minute) / (22 * 60), 1)
     min_step = get_int_value_default(config, 'MIN_STEP', 18000)
     max_step = get_int_value_default(config, 'MAX_STEP', 25000)

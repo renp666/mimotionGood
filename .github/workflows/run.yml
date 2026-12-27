@@ -5,6 +5,9 @@ on:
     - cron: '53 0,2,4,8,14 * * *'
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -12,8 +15,6 @@ jobs:
     steps:
       - name: Checkout codes
         uses: actions/checkout@v5
-        with:
-          token: ${{ secrets.PAT }} #此处PAT需要申请，教程详见：README
       - name: Update system and install zsh
         run: |
           sudo -E apt-get -qq update
@@ -28,6 +29,7 @@ jobs:
         env:
             CONFIG: ${{ secrets.CONFIG }}
             AES_KEY: ${{ secrets.AES_KEY }}
+            SCHEDULE_CRON: ${{ github.event.schedule }}
         run: |
           pip3 install -r requirements.txt
           python3 main.py
